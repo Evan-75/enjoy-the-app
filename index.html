@@ -29,10 +29,16 @@
     .top{display:none}.heading .eyebrow,.heading p{display:none}.heading h1{font-size:clamp(34px,5vw,50px);letter-spacing:-.055em;background:linear-gradient(90deg,#db4f94,#735bd4 65%,#36a6a2);-webkit-background-clip:text;background-clip:text;color:transparent;margin:8px 0 20px}
     .card{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(255,247,244,.97));border-color:#eadde3;box-shadow:0 12px 35px rgba(87,63,83,.07)}.button{background:#fff;border-color:#e7d6df;color:#51425b}.button.primary{background:#e6539c;border-color:#e6539c;color:#fff}.button.ghost{background:#fff}.tab{color:#807687}.tab.active{color:#d94391;border-bottom-color:#d94391}.tabs{border-color:#e7dce2}.tag{background:#f7e7ee;color:#a34778}.song-item{background:#fff5f2}.song-icon{background:#e9f5f1;color:#339c94}.setlist-row{border-color:#eee3e7}.event-big{color:#42334b}.detail-chip{background:#f5eaf0}.empty{border-color:#e6d6de;color:#807687}.field input,.field textarea,.field select,.search{background:#fff;border-color:#e5d8df;color:#382d43}.modal{background:#fffdfb;border-color:#eadde3;box-shadow:0 30px 90px #46324a2b}.close{background:#f5eaf0;color:#51425b}.comment{background:#f7f0f4}.reorder{background:#fff;border-color:#e7d6df;color:#51425b}.footer{display:none}.toast{background:#e6539c;color:white}
     @media(max-width:720px){.shell{padding:18px 15px 40px}.top{display:none}.sync{display:none}.heading{align-items:start;flex-direction:column}.heading h1{font-size:34px}.grid{grid-template-columns:1fr}.card.wide{grid-column:auto}.card{padding:17px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.rowmeta{display:none}.tabs{margin-bottom:18px}}
+    body{background-color:#f8f2e8;background-image:radial-gradient(ellipse at 12% 3%,rgba(242,220,184,.20),transparent 35%),radial-gradient(ellipse at 88% 12%,rgba(232,208,190,.18),transparent 36%),repeating-linear-gradient(0deg,rgba(105,76,48,.012) 0,rgba(105,76,48,.012) 1px,transparent 1px,transparent 5px)}
+    .poster-masthead{max-width:1120px;margin:0 auto;padding:24px 24px 0;text-align:center;overflow:hidden}
+    .poster-title{font-family:"Arial Black",Impact,system-ui,sans-serif;font-size:clamp(30px,5vw,54px);font-weight:900;letter-spacing:-.055em;line-height:1.02;color:#34233f;margin:0 auto 8px}
+    .poster-band{display:block;width:100%;height:auto;object-fit:contain;margin:0 auto;max-height:38vw}
+    .shell{padding-top:12px}
+    @media(max-width:720px){.poster-masthead{width:100%;max-width:none;padding:18px 0 0}.poster-title{font-size:clamp(29px,8vw,38px);margin-bottom:2px}.poster-band{width:100%;max-height:none}.shell{padding:8px 15px 40px}.heading h1{font-size:30px}}
   </style>
 </head>
 <body>
-<div class="shell">
+<header class="poster-masthead"><div class="poster-title">Enjoy The App</div><img class="poster-band" src="bandet-jul.png" alt="Bandet Enjoy i festlig rockestil"></header>`n<div class="shell">
   <div class="heading"><div><div class="eyebrow">Bandets arbeidsrom</div><h1 id="pageTitle">Hei, bandet.</h1><p id="pageSub">Her finner dere det dere trenger til neste øving og konsert.</p></div></div>
   <nav class="tabs"><button class="tab active" data-page="home">Forside</button><button class="tab" data-page="events">Øvinger</button><button class="tab" data-page="setlists">Setlister</button><button class="tab" data-page="songs">Låtbibliotek</button></nav>
   <div id="syncStatus" role="status" style="font-size:12px;color:#514a5b;margin:-12px 2px 16px">Kobler til felles lagring …</div>
@@ -138,3 +144,4 @@ initializeSharedData();
 </script>
 </body>
 </html>
+
