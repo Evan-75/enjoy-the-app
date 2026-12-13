@@ -1,4 +1,4 @@
--- Enjoy The App: shared band data and PDF notes for songs
+-- Enjoy The App: shared band data and files attached to songs
 -- Paste this into Supabase Dashboard > SQL Editor and run it.
 -- This pilot gives anyone with the app URL public read/write access.
 
@@ -40,20 +40,24 @@ begin
 end $$;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('enjoy-song-files', 'enjoy-song-files', true, 52428800, array['application/pdf']::text[])
+values ('enjoy-song-files', 'enjoy-song-files', true, 52428800, null)
 on conflict (id) do update
 set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
-    allowed_mime_types = excluded.allowed_mime_types;
+    allowed_mime_types = null;
 
 drop policy if exists "Band can read song PDFs" on storage.objects;
-create policy "Band can read song PDFs"
+drop policy if exists "Band can upload song PDFs" on storage.objects;
+drop policy if exists "Band can delete song PDFs" on storage.objects;
+drop policy if exists "Band can read song files" on storage.objects;
+create policy "Band can read song files"
   on storage.objects for select to anon using (bucket_id = 'enjoy-song-files');
 
-drop policy if exists "Band can upload song PDFs" on storage.objects;
-create policy "Band can upload song PDFs"
+drop policy if exists "Band can upload song files" on storage.objects;
+create policy "Band can upload song files"
   on storage.objects for insert to anon with check (bucket_id = 'enjoy-song-files');
 
-drop policy if exists "Band can delete song PDFs" on storage.objects;
-create policy "Band can delete song PDFs"
+drop policy if exists "Band can delete song files" on storage.objects;
+create policy "Band can delete song files"
   on storage.objects for delete to anon using (bucket_id = 'enjoy-song-files');
+
