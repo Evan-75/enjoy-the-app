@@ -361,14 +361,14 @@ function linkedSongText(value){
 }
 function openSongLinkForm(songId){
   openModal('<div><div class="eyebrow">Lenker</div><h2>Legg til lenke</h2></div>',
-    `<form id="songLinkForm" class="form-grid"><div class="field full"><label for="songLinkName">Navn</label><input id="songLinkName" name="name" required placeholder="f.eks. Låt i riktig toneart"></div><div class="field full"><label for="songLinkInstrument">Instrument</label><select id="songLinkInstrument" name="instrument">${songInstrumentOptions()}</select></div><div class="field full"><label for="songLinkUrl">Lenkeadresse</label><input id="songLinkUrl" name="url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" required placeholder="f.eks. vg.no"></div></form>`,
+    `<form id="songLinkForm" class="form-grid"><div class="field full"><label for="songLinkName">Navn</label><input id="songLinkName" name="name" placeholder="Valgfritt – bruker adressen hvis tomt"></div><div class="field full"><label for="songLinkInstrument">Instrument</label><select id="songLinkInstrument" name="instrument">${songInstrumentOptions()}</select></div><div class="field full"><label for="songLinkUrl">Lenkeadresse</label><input id="songLinkUrl" name="url" type="text" inputmode="url" autocapitalize="none" spellcheck="false" required placeholder="f.eks. vg.no"></div></form>`,
     '<div class="modal-actions"><button class="button ghost" onclick="closeModal()">Avbryt</button><button class="button primary" onclick="saveSongLink(\''+songId+'\')">Lagre lenke</button></div>');
 }
 function saveSongLink(songId){
   const form=document.getElementById('songLinkForm'),s=song(songId);
   if(!s||!form.reportValidity())return;
-  const values=Object.fromEntries(new FormData(form)),url=safeSongUrl(values.url),name=values.name.trim();
-  if(!url||!name){toast('Skriv inn et navn og en gyldig nettadresse');return}
+  const values=Object.fromEntries(new FormData(form)),url=safeSongUrl(values.url),name=values.name.trim()||values.url.trim();
+  if(!url){toast('Skriv inn en gyldig nettadresse');return}
   s.custom_links=s.custom_links||[];s.custom_links.push({id:'link-'+crypto.randomUUID(),name,url,instrument:songInstrument(values.instrument)});
   save();closeModal();songDetailPage();toast('Lenke lagt til');
 }
