@@ -11,7 +11,9 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <title>Enjoy The App — låter og setlister</title>
   <script>
-    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const isMobile = window.matchMedia('(max-width: 720px), (pointer: coarse)').matches || navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isStandalone && !isMobile) {
       document.documentElement.classList.add('pwa-starting');
     }
   </script>
@@ -493,7 +495,7 @@ function setlistsPage(){
 <script>
 (function(){
   const root=document.documentElement;
-  if(!root.classList.contains('pwa-starting'))return;
+  if(!root.classList.contains('pwa-starting')){document.getElementById('app-splash')?.remove();return}
   const splash=document.getElementById('app-splash');
   const image=splash?.querySelector('img');
   const poster=document.querySelector('.app-header .poster-art');
