@@ -298,16 +298,17 @@ async function spotifyApi(path,method='GET',body){const token=await spotifyAcces
 
 function spotifyNorm(v){return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f'’‘`]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 
-// Verified Spotify track: https://open.spotify.com/track/3C90GWQuouLlPJ9wHc8765
-function spotifyVerifiedTrack(s){const key=spotifyNorm(s.title)+'|'+spotifyNorm(s.artist);const tracks={'still got the blues for you|gary moore':'3C90GWQuouLlPJ9wHc8765','still got the blues|gary moore':'3C90GWQuouLlPJ9wHc8765'};return tracks[key]?'spotify:track:'+tracks[key]:null}
-
-function spotifyArtistNames(v){return String(v||'').split(/\s+(?:&|and|feat\.?|ft\.?|featuring|with|vs\.?)\s+|,\s*/i).map(spotifyNorm).filter(Boolean)}
+function spotifyArtistNames(v){const full=String(v||'').trim();return [...new Set([full,...full.split(/\s+(?:&|feat\.?|ft\.?|featuring|with|vs\.?)\s+|,\s*/i)].map(spotifyNorm).filter(Boolean))]}
 
 function spotifyTitle(v){return spotifyNorm(String(v||'').replace(/\s*[\[(](?:feat\.?|ft\.?|featuring)\s+[^\])]+[\])]/gi,''))}
 
-function spotifyMatch(items,s){const names=spotifyArtistNames(s.artist),title=spotifyTitle(s.title);if(!names.length)return null;return (items||[]).filter(t=>t?.uri&&spotifyTitle(t.name)===title&&(t.artists||[]).some(a=>spotifyNorm(a.name)===names[0])).map(t=>({t,score:names.filter(n=>(t.artists||[]).some(a=>spotifyNorm(a.name)===n)).length})).sort((a,b)=>b.score-a.score)[0]?.t||null}
+function spotifyLinkInfo(value){const raw=String(value||'').trim(),uri=raw.match(/^spotify:track:([A-Za-z0-9]{22})$/);if(uri)return {uri:'spotify:track:'+uri[1]};try{const u=new URL(raw);if(u.hostname.toLowerCase()!=='open.spotify.com'||u.protocol!=='https:')return {};const parts=u.pathname.split('/').filter(Boolean);if(/^intl-/.test(parts[0]||''))parts.shift();if(parts[0]==='track'&&/^[A-Za-z0-9]{22}$/.test(parts[1]||''))return {uri:'spotify:track:'+parts[1]};if(parts[0]==='search'&&parts[1])return {query:decodeURIComponent(parts.slice(1).join('/')).trim()};return {}}catch{return {}}}
 
-async function spotifyTrack(s){if(!s)throw new Error('En låt mangler i biblioteket.');const direct=String(s.spotify_url||'').match(/(?:open\.spotify\.com\/(?:intl-[^/]+\/)?track\/|spotify:track:)([a-zA-Z0-9]{22})/);if(direct)return 'spotify:track:'+direct[1];const verified=spotifyVerifiedTrack(s);if(verified)return verified;const key=JSON.stringify([s.title,s.artist]);if(spotifyTrackCache.has(key))return spotifyTrackCache.get(key);const primary=spotifyArtistNames(s.artist)[0];const queries=[`track:"${String(s.title).replace(/"/g,'')}" artist:"${primary||''}"`,`${s.title} ${String(s.artist||'').split(/\s+(?:&|feat\.?|ft\.?|with)\s+|,\s*/i)[0]}`];for(const q of queries){const result=await spotifyApi('/search?'+new URLSearchParams({type:'track',q,limit:'10'}));const match=spotifyMatch(result.tracks?.items,s);if(match){spotifyTrackCache.set(key,match.uri);return match.uri}}throw new Error(`Fant ingen sikker Spotify-match for ${s.title} – ${s.artist}. Legg inn en direkte Spotify-låtlenke i biblioteket.`)}
+function spotifyTitleOverlap(a,b){const x=new Set(spotifyTitle(a).split(' ').filter(Boolean)),y=new Set(spotifyTitle(b).split(' ').filter(Boolean));if(!x.size||!y.size)return 0;return [...x].filter(w=>y.has(w)).length/Math.max(x.size,y.size)}
+
+function spotifyMatch(items,s,fromLink=false){const names=spotifyArtistNames(s.artist),title=spotifyTitle(s.title);if(!names.length||!title)return null;const candidates=(items||[]).filter(t=>t?.uri&&(t.artists||[]).some(a=>names.includes(spotifyNorm(a.name))));if(fromLink){return candidates.find(t=>spotifyTitle(t.name)===title||spotifyTitleOverlap(t.name,s.title)>=0.6)||null}return candidates.find(t=>spotifyTitle(t.name)===title)||null}
+
+async function spotifyTrack(s){if(!s)throw new Error('En låt mangler i biblioteket.');const link=spotifyLinkInfo(s.spotify_url);if(link.uri)return link.uri;const key=JSON.stringify([s.title,s.artist,s.spotify_url]);if(spotifyTrackCache.has(key))return spotifyTrackCache.get(key);const queries=link.query?[link.query]:[`${s.title} ${s.artist||''}`];for(const q of [...new Set(queries)]){const result=await spotifyApi('/search?'+new URLSearchParams({type:'track',q,limit:'10'}));const match=spotifyMatch(result?.tracks?.items,s,q===link.query);if(match){spotifyTrackCache.set(key,match.uri);return match.uri}}throw new Error(`Kunne ikke finne ${s.title} fra Spotify-lenken. Lim inn en direkte låtlenke i låtbiblioteket for å velge versjon.`)}
 
 function scheduleSpotifySync(){if(!spotifyConnected())return;clearTimeout(spotifyTimer);spotifyTimer=setTimeout(runSpotifySync,1200)}
 
