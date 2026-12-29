@@ -293,9 +293,15 @@ async function spotifyAccess(){const t=spotifyToken();if(!t?.refresh_token)throw
 
 async function spotifyApi(path,method='GET',body){const token=await spotifyAccess();const res=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});if(!res.ok)throw new Error(res.status===429?'Spotify begrenser forespørsler. Prøv igjen senere.':res.status===403?'Spotify avviste tilgangen. Sjekk brukertilgang i Spotify Developer Dashboard.':`Spotify svarte med feil ${res.status}.`);return res.status===204?null:res.json()}
 
-function spotifyNorm(v){return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function spotifyNorm(v){return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f'’‘`]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 
-async function spotifyTrack(s){if(!s)throw new Error('En låt mangler i biblioteket.');const direct=String(s.spotify_url||'').match(/(?:open\.spotify\.com\/(?:intl-[^/]+\/)?track\/|spotify:track:)([a-zA-Z0-9]{22})/);if(direct)return 'spotify:track:'+direct[1];const key=JSON.stringify([s.title,s.artist]);if(spotifyTrackCache.has(key))return spotifyTrackCache.get(key);const q=new URLSearchParams({type:'track',q:`track:${s.title} artist:${s.artist}`,limit:'10'});const result=await spotifyApi('/search?'+q);const match=result.tracks?.items?.find(t=>spotifyNorm(t.name)===spotifyNorm(s.title)&&t.artists?.some(a=>spotifyNorm(a.name)===spotifyNorm(s.artist)));if(!match)throw new Error(`Fant ingen sikker Spotify-match for ${s.title} – ${s.artist}. Legg inn en direkte Spotify-låtlenke i biblioteket.`);const uri=match.uri;spotifyTrackCache.set(key,uri);return uri}
+function spotifyArtistNames(v){return String(v||'').split(/\s+(?:&|and|feat\.?|ft\.?|featuring|with|vs\.?)\s+|,\s*/i).map(spotifyNorm).filter(Boolean)}
+
+function spotifyTitle(v){return spotifyNorm(String(v||'').replace(/\s*[\[(](?:feat\.?|ft\.?|featuring)\s+[^\])]+[\])]/gi,''))}
+
+function spotifyMatch(items,s){const names=spotifyArtistNames(s.artist),title=spotifyTitle(s.title);if(!names.length)return null;return (items||[]).filter(t=>t?.uri&&spotifyTitle(t.name)===title&&(t.artists||[]).some(a=>spotifyNorm(a.name)===names[0])).map(t=>({t,score:names.filter(n=>(t.artists||[]).some(a=>spotifyNorm(a.name)===n)).length})).sort((a,b)=>b.score-a.score)[0]?.t||null}
+
+async function spotifyTrack(s){if(!s)throw new Error('En låt mangler i biblioteket.');const direct=String(s.spotify_url||'').match(/(?:open\.spotify\.com\/(?:intl-[^/]+\/)?track\/|spotify:track:)([a-zA-Z0-9]{22})/);if(direct)return 'spotify:track:'+direct[1];const key=JSON.stringify([s.title,s.artist]);if(spotifyTrackCache.has(key))return spotifyTrackCache.get(key);const primary=spotifyArtistNames(s.artist)[0];const queries=[`track:"${String(s.title).replace(/"/g,'')}" artist:"${primary||''}"`,`${s.title} ${String(s.artist||'').split(/\s+(?:&|feat\.?|ft\.?|with)\s+|,\s*/i)[0]}`];for(const q of queries){const result=await spotifyApi('/search?'+new URLSearchParams({type:'track',q,limit:'10'}));const match=spotifyMatch(result.tracks?.items,s);if(match){spotifyTrackCache.set(key,match.uri);return match.uri}}throw new Error(`Fant ingen sikker Spotify-match for ${s.title} – ${s.artist}. Legg inn en direkte Spotify-låtlenke i biblioteket.`)}
 
 function scheduleSpotifySync(){if(!spotifyConnected())return;clearTimeout(spotifyTimer);spotifyTimer=setTimeout(runSpotifySync,1200)}
 
