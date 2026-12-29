@@ -298,7 +298,9 @@ async function spotifyApi(path,method='GET',body){const token=await spotifyAcces
 
 function spotifyNorm(v){return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f'’‘`]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 
-function spotifyArtistNames(v){const full=String(v||'').trim();return [...new Set([full,...full.split(/\s+(?:&|feat\.?|ft\.?|featuring|with|vs\.?)\s+|,\s*/i)].map(spotifyNorm).filter(Boolean))]}
+function spotifyArtistNorm(v){return spotifyNorm(String(v||'').replace(/&/g,' and '))}
+
+function spotifyArtistNames(v){const full=String(v||'').trim();return [...new Set([full,...full.split(/\s+(?:&|feat\.?|ft\.?|featuring|with|vs\.?)\s+|,\s*/i)].map(spotifyArtistNorm).filter(Boolean))]}
 
 function spotifyTitle(v){return spotifyNorm(String(v||'').replace(/\s*[\[(](?:feat\.?|ft\.?|featuring)\s+[^\])]+[\])]/gi,''))}
 
@@ -306,7 +308,7 @@ function spotifyLinkInfo(value){const raw=String(value||'').trim(),uri=raw.match
 
 function spotifyTitleOverlap(a,b){const x=new Set(spotifyTitle(a).split(' ').filter(Boolean)),y=new Set(spotifyTitle(b).split(' ').filter(Boolean));if(!x.size||!y.size)return 0;return [...x].filter(w=>y.has(w)).length/Math.max(x.size,y.size)}
 
-function spotifyMatch(items,s,fromLink=false){const names=spotifyArtistNames(s.artist),title=spotifyTitle(s.title);if(!names.length||!title)return null;const candidates=(items||[]).filter(t=>t?.uri&&(t.artists||[]).some(a=>names.includes(spotifyNorm(a.name))));if(fromLink){return candidates.find(t=>spotifyTitle(t.name)===title||spotifyTitleOverlap(t.name,s.title)>=0.6)||null}return candidates.find(t=>spotifyTitle(t.name)===title)||null}
+function spotifyMatch(items,s,fromLink=false){const names=spotifyArtistNames(s.artist),title=spotifyTitle(s.title);if(!names.length||!title)return null;const candidates=(items||[]).filter(t=>t?.uri&&(t.artists||[]).some(a=>names.includes(spotifyArtistNorm(a.name)))&&(spotifyTitle(t.name)===title||(fromLink&&spotifyTitleOverlap(t.name,s.title)>=0.6)));return candidates.find(t=>(t.artists||[]).some(a=>spotifyArtistNorm(a.name)===names[0]))||candidates[0]||null}
 
 async function spotifyTrack(s){if(!s)throw new Error('En låt mangler i biblioteket.');const link=spotifyLinkInfo(s.spotify_url);if(link.uri)return link.uri;const key=JSON.stringify([s.title,s.artist,s.spotify_url]);if(spotifyTrackCache.has(key))return spotifyTrackCache.get(key);const queries=link.query?[link.query]:[`${s.title} ${s.artist||''}`];for(const q of [...new Set(queries)]){const result=await spotifyApi('/search?'+new URLSearchParams({type:'track',q,limit:'10'}));const match=spotifyMatch(result?.tracks?.items,s,q===link.query);if(match){spotifyTrackCache.set(key,match.uri);return match.uri}}throw new Error(`Kunne ikke finne ${s.title} fra Spotify-lenken. Lim inn en direkte låtlenke i låtbiblioteket for å velge versjon.`)}
 
