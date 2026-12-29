@@ -7,7 +7,7 @@ function environment(initial={}){
  const ctx={document,localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)},sessionStorage:{getItem:()=>null,removeItem(){}},window:{},navigator:{onLine:false},location:{href:'https://example.test/',protocol:'https:'},URL,URLSearchParams,structuredClone,console,setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},Intl,Date,Math,FormData:class{},crypto:require('node:crypto').webcrypto};
  vm.createContext(ctx);return {ctx,values,els,run:s=>vm.runInContext(s,ctx)};
 }
-const order=['catalog','data','spotify','app','songs','gigs','setlists','storage','start'];
+const order=['catalog','data','spotify','app','songs','collection-ui','gigs','setlists','storage','start'];
 const next=environment();for(const name of order)next.run(fs.readFileSync(path.join(root,'js',name+'.js'),'utf8'));
 for(const page of ['home','songs','events','setlists']){
  next.run("setPage('"+page+"')");

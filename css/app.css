@@ -235,3 +235,8 @@
  #main .home-hero .home-spotify-desktop{display:none}
  #main .home-hero .home-spotify-mobile{grid-column:2;grid-row:2;display:inline-flex;justify-self:end;align-self:baseline;margin:0}
 }
+
+/* Shared keyboard and long-title treatment for Gig and setlist cards. */
+.collection-card-toggle{cursor:pointer}
+.collection-card-toggle .collection-card-title{min-width:0;overflow-wrap:anywhere}
+.collection-card-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
