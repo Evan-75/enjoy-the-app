@@ -240,3 +240,6 @@
 .collection-card-toggle{cursor:pointer}
 .collection-card-toggle .collection-card-title{min-width:0;overflow-wrap:anywhere}
 .collection-card-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.collection-song-title{cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.collection-song-title:focus-visible{outline:2px solid currentColor;outline-offset:3px}
