@@ -1,11 +1,11 @@
-const CACHE_NAME = 'enjoy-the-app-shell-v1';
+const CACHE_NAME = 'enjoy-the-app-shell-v2';
 const scopeUrl = self.registration.scope;
 const shellFiles = ['index.html', 'site.webmanifest', 'julebandet-enjoy-app.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const shellUrls = shellFiles.map(path => new URL(path, scopeUrl).href);
 const indexUrl = new URL('index.html', scopeUrl).href;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(shellUrls)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(shellUrls.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(request, { cache: 'no-cache' }).then(response => {
       if (!response.ok) return response;
       return caches.open(CACHE_NAME).then(cache => cache.put(indexUrl, response.clone())).then(() => response);
     }).catch(async () => (await caches.match(indexUrl)) || new Response('Enjoy The App er ikke lagret offline ennå.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })));
