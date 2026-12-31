@@ -1,6 +1,6 @@
-const CACHE_NAME = 'enjoy-the-app-shell-v7';
+const CACHE_NAME = 'enjoy-the-app-shell-v8';
 const scopeUrl = self.registration.scope;
-const shellFiles = ['index.html', 'site.webmanifest', 'enjoy-2027.jpg', 'enjoy-icon-192-v1.png', 'enjoy-icon-512-v1.png', 'enjoy-icon-180-v1.png', 'js/catalog.js', 'js/data.js', 'js/spotify.js', 'js/app.js', 'js/songs.js', 'js/collection-ui.js', 'js/gigs.js', 'js/setlists.js', 'js/storage.js', 'js/start.js', 'js/splash.js', 'css/app.css'];
+const shellFiles = ['index.html', 'site.webmanifest', 'enjoy-2027-v2.jpg', 'enjoy-icon-192-v1.png', 'enjoy-icon-512-v1.png', 'enjoy-icon-180-v1.png', 'js/catalog.js', 'js/data.js', 'js/spotify.js', 'js/app.js', 'js/songs.js', 'js/collection-ui.js', 'js/gigs.js', 'js/setlists.js', 'js/storage.js', 'js/start.js', 'js/splash.js', 'css/app.css'];
 const shellUrls = shellFiles.map(path => new URL(path, scopeUrl).href);
 const indexUrl = new URL('index.html', scopeUrl).href;
 
